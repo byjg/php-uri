@@ -61,7 +61,10 @@ The standard port of `http` (80) and `https` (443) is left out, as PSR-7 require
 
 ## URI Encoding Behavior
 
-PSR-7 requires URI compliant with RFC3986. This means the URI output will always be URL encoded. This applies to both creating a new instance and the string representation.
+PSR-7 asks for URIs compliant with RFC 3986. This library encodes the parts a connection string needs
+encoded: the user name and the password (`rawurlencode()`, so a `:`, `@` or `&` in them is safe) and each key and
+value of the query. The path and the fragment are kept as given, not percent-encoded (see "PSR-7 differences"
+above). This applies to both creating a new instance and the string representation.
 
 Examples:
 

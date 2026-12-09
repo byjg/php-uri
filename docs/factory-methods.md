@@ -87,7 +87,7 @@ returns an empty URI.
 
 :::note Invalid URIs are not rejected
 PSR-17 says `createUri()` must throw an `InvalidArgumentException` when the URI cannot be
-parsed. The `Uri` parser is permissive and accepts any string, so `createUri()` never
-throws: `http://[bad`, `http://host:99999` or a string with a newline are kept as given.
+parsed. The `Uri` parser is permissive: `createUri()` throws only for a URI starting with `:`
+(an empty scheme), and accepts `http://[bad`, `http://host:99999` or a string with a newline.
 Validate the URI before creating it when the input is not trusted.
 :::

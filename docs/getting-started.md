@@ -18,6 +18,7 @@ composer require "byjg/uri"
 
 - PHP 8.3, 8.4, 8.5 or 8.6
 - psr/http-message (^1.0|^1.1|^2.0)
+- psr/http-factory (^1.0|^1.1)
 
 ## Basic Usage
 
@@ -56,7 +57,7 @@ echo $newUri->getPath();   // "/new-path"
 
 ## Key Features
 
-- ✅ Fully compliant with [PSR-7 UriInterface](https://github.com/php-fig/http-message/blob/master/src/UriInterface.php)
+- ✅ Implements [PSR-7 UriInterface](https://github.com/php-fig/http-message/blob/master/src/UriInterface.php), with deliberate differences for connection strings (see the README)
 - ✅ Additional utility methods via `CustomUriInterface`
 - ✅ RFC3986 URI specification support
 - ✅ Type-safe with PHP 8.3+ strict typing
