@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Bug Fixes
 
 - **`__toString()` follows PSR-7 for rootless paths, and keeps a query or fragment `"0"`.**
@@ -133,7 +130,7 @@
 - **A parsed scheme is now lowercased**, as `withScheme()` already did and PSR-7 requires
   (`getScheme()` MUST return a lowercase scheme). `new Uri('HTTP://example.com')` returned
   `getScheme() === 'HTTP'` and wrote `HTTP://` back in `__toString()`; it now returns `'http'`.
-  The host is left as written.
+  The host is lowercased too (see Breaking Changes).
 
 - **A password of `"0"`, or an empty one, is no longer dropped from the userinfo.**
   `getUserInfo()` tested the password with `!empty()`, which is false for `"0"`:
@@ -147,12 +144,20 @@
 - **`withUserInfo('')` now removes the user information**, as PSR-7 requires, instead of
   storing an empty username (and keeping the password, if one was given). See Breaking Changes.
 
+- **A path starting with `//` lost its root**: `sqlite:////tmp/db` had the path `tmp/db` and was written
+  `sqlite://tmp/db`, which reads back with the host `tmp`; `http://example.org//a` had the path `a`. The
+  string form now keeps the path as given, and `getPath()` reduces the leading slashes to one (`/tmp/db`,
+  `/a`), as PSR-7 requires so the path cannot be read as an authority.
+
+- **`new Uri('0')` was an empty URI** (the constructor checked `empty()`, which is true for `"0"`). It is now
+  read as `"1"` is: the host `0`.
+
 ## New Features
 
 - `ByJG\Util\UriFactory` implements the PSR-17 `UriFactoryInterface`: `createUri($string)`
   returns a `Uri`. The package now requires `psr/http-factory` (interfaces only).
-  Unlike PSR-17's "MUST throw", it never throws for an invalid URI: the parser accepts any
-  string (see docs/factory-methods.md).
+  Unlike PSR-17's "MUST throw", it throws only for a URI starting with `:` (an empty scheme):
+  the parser accepts any other string (see docs/factory-methods.md).
 
 - `CustomUriInterface::getQueryParts(string $key): array` returns **every** value of a key,
   in order — the only way to read a repeated key, now that `?tag=x&tag=y` survives:
@@ -187,14 +192,6 @@
 
   No runtime deprecation is emitted; this is a documentation-only notice.
 
-- **A path starting with `//` lost its root**: `sqlite:////tmp/db` had the path `tmp/db` and was written
-  `sqlite://tmp/db`, which reads back with the host `tmp`; `http://example.org//a` had the path `a`. The
-  string form now keeps the path as given, and `getPath()` reduces the leading slashes to one (`/tmp/db`,
-  `/a`), as PSR-7 requires so the path cannot be read as an authority.
-
-- **`new Uri('0')` was an empty URI** (the constructor checked `empty()`, which is true for `"0"`). It is now
-  read as `"1"` is: the host `0`.
-
 ## Breaking Changes
 
 - `withScheme()` throws `InvalidArgumentException` for a scheme that is not empty or a letter followed by
@@ -206,15 +203,12 @@
   `getPort() ?? 443` (or the default of the scheme) where the number is needed.
 - `getHost()` returns the host in lowercase, as PSR-7 requires, and so does the string form:
   `http://Example.COM` is `http://example.com`.
-- The PSR-7 and PSR-17 conformance suites are part of the test run; the deviations of `Uri` (a URI
-  without a scheme read as a DSN, a path not percent-encoded, a user info not decoded) are skipped with
-  the reason.
 
 - `Uri::getInstanceFromString()` and `Uri::getInstanceFromUri()`, deprecated in 6.0, are
   removed, as announced. Use `Uri::getInstance()`, which accepts a string, a `UriInterface` or
   `null`.
-- None for well-formed input; `getQuery()` and `__toString()` now return the query the way
-  it was given, so any code asserting on the mangled output above must be updated.
+- `getQuery()` and `__toString()` now return the query the way it was given, so any code
+  asserting on the mangled output above must be updated.
 - `getQueryPart()` and `getQueryParts()` decode values as RFC3986, where `+` is a literal
   plus sign: `?q=a+b` now returns `"a+b"`, while 6.x (`parse_str()`) returned `"a b"`. A
   space should be sent as `%20`; `withQueryKeyValue()` already encodes it that way.
@@ -292,6 +286,9 @@
 ## Continuous Integration
 
 - The build matrix now includes PHP 8.6.
+- The PSR-7 and PSR-17 conformance suites are part of the test run; the deviations of `Uri` (a URI
+  without a scheme read as a DSN, a path not percent-encoded, a user info not decoded) are skipped with
+  the reason.
 - The Psalm job now runs on PHP 8.5. Psalm declares
   `~8.1.31 || ~8.2.27 || ~8.3.16 || ~8.4.3 || ~8.5.0` and therefore does not run on
   PHP 8.6.

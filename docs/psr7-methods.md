@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # PSR-7 Methods
 
-This library is fully compliant with [PSR-7 UriInterface](https://github.com/php-fig/http-message/blob/master/src/UriInterface.php). All methods are marked with the `#[Override]` attribute.
+This library implements [PSR-7 UriInterface](https://github.com/php-fig/http-message/blob/master/src/UriInterface.php), with deliberate differences for connection strings (see "PSR-7 differences" in the README). All methods are marked with the `#[Override]` attribute.
 
 ## Scheme
 

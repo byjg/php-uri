@@ -4,7 +4,9 @@ sidebar_position: 2
 
 # URI Encoding Behavior
 
-PSR-7 requires URIs to be compliant with RFC3986, which means URI output will always be properly URL encoded.
+PSR-7 asks for URIs compliant with RFC 3986. This library percent-encodes the user name, the password
+and the query (each key and value). The path and the fragment are kept as given: `getPath()` returns
+`/tmp/my db.sqlite` for `sqlite:///tmp/my db.sqlite`, because the drivers read the path as a name.
 
 ## Userinfo Encoding
 
@@ -104,6 +106,7 @@ survives a round-trip through `Uri` with its signature intact.
    `rawurlencode()`, then the pairs are joined back with `&`. A literal `+` is kept as written
    and never becomes `%2B`: form encoding reads `+` as a space and `%2B` as a plus sign, so
    converting one into the other would change the value
+4. **Path and fragment**: kept as given, neither decoded nor encoded
 
 Normalizing this way means characters that must be encoded get encoded (a literal space
 becomes `%20`), while an already-encoded unreserved character is folded back to its literal
